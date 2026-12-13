@@ -26,11 +26,27 @@ npm run build
 
 The exported site is written to `mobile/dist/`. Configure the local `mobile/.env.local` with the same `EXPO_PUBLIC_` variables for local builds.
 
-## Native Android and iOS releases
+## Configure mobile pages and access
 
-Vercel hosts the web build only. To distribute installable native apps through Google Play or the App Store, use EAS Build and configure the required platform identifiers, signing credentials, and store accounts. Use the same Supabase project URL and publishable key in the EAS environments as in the corresponding Vercel deployment. Apply database migrations to the Supabase project once, independently of client deployments.
+Apply `supabase/migrations/20261212009000_mobile_app_module.sql` after the existing migrations. Enable the **Mobile App** module for the organization and company, then assign the required Mobile App pages to each employee role in **Dashboard → Roles**. The Home tab displays only pages assigned to the signed-in user's role.
 
-The mobile app currently provides Supabase email/password sign-in and demonstration module cards; business workflows and role-aware mobile navigation are not yet implemented. Treat releases as previews until the mobile product scope is complete.
+Employees sign in with the same work email or supported username and password as the web app. Employee accounts are created from the web employee form; use its work email and temporary password.
+
+## Build an Android APK
+
+The repository includes an EAS `preview` profile that produces an installable APK. Before the first build, link the app to an Expo project and configure `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in its **preview** environment, using the same Supabase project values as the web client. The package ID is `com.smarterp.mobile`; change it before publishing if your organization requires a different permanent identifier.
+
+Run these commands from `mobile/`:
+
+```powershell
+npx eas-cli@latest login
+npx eas-cli@latest build:configure
+npx eas-cli@latest build --platform android --profile preview
+```
+
+Download the `.apk` from the build URL printed by EAS or from **Expo dashboard → Builds** after the build completes. EAS creates the APK remotely; it is not the Vercel `dist/` web export. Never put a Supabase service-role key in the Expo environment.
+
+The mobile app currently provides sign-in, role-filtered page navigation, and screen shells for the listed pages. Business workflow forms and actions are not included in this navigation release. Attendance, leave, and salary-slip data are not yet represented by tables in the current Supabase schema.
 
 ## References
 
